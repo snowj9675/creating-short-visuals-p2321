@@ -76,7 +76,7 @@ export const CaptionLane: React.FC<{ beat: TimedBeat }> = ({ beat }) => {
         const spoken = f >= w.start;
         const now = spoken && w === current && f <= w.end + 3;
         return (
-          <span key={i} style={{ color: now ? C.lime : spoken ? C.white : "rgba(245,249,248,.28)" }}>
+          <span key={i} style={{ whiteSpace: "nowrap", color: now ? C.lime : spoken ? C.white : "rgba(245,249,248,.28)" }}>
             {w.text}
           </span>
         );

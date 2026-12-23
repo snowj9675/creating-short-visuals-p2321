@@ -46,57 +46,42 @@ const OUTLINE_D = BODY_D.replace("L214 1043", "M214 1043").replace("L869 1020", 
 // Hand with the wrist at 0,0 and the fingers pointing down.
 const HAND_D = "M-43 -4C-50 28 -54 44 -54 68L-58 126Q-55 143 -45 141Q-36 139 -35 124L-31 90L-30 151Q-28 167 -18 167Q-8 167 -7 151L-5 94L-2 163Q0 179 10 179Q20 178 20 162L19 92L25 146Q29 161 38 159Q47 156 45 140L39 72C49 84 59 99 69 105Q81 110 84 99Q86 90 76 80C64 62 52 30 43 -4";
 
-/** One continuous shot covering the pain-pathway and central-action sentences. */
-export const Pathway: React.FC<ShotProps> = ({ f, len, cue }) => {
-  const brain = cue("brain", "pain-pathway");
-  const second = cue("Paracetamol", "central-action");
-  const cns = cue("central nervous system", "central-action");
-  const travel = prog(f, 8, brain, (t) => t * t * (3 - 2 * t));
-  const head = pointAt(travel);
-  const arrive = prog(f, brain, brain + 18);
-  const back = prog(f, second - 8, second + 24);
-  const focus = prog(f, cns, cns + 14);
-
-  // Camera: follow the signal, settle on the brain, then pull back to the whole system.
-  const fx = lerp(lerp(head[0] + 90 * (1 - travel), 500, arrive), 500, back);
-  const fy = lerp(lerp(head[1] - 50, 260, arrive), 405, back);
-  const zoom = lerp(lerp(lerp(1.85, 1.6, travel), 2.25, arrive), 1.1, back);
-  const exit = prog(f, len - 10, len - 1);
-  const signal = prog(f, 0, 8) * (1 - back);
-  const cnsColor = f >= cns ? C.lime : C.cyan;
-
+/** Descending control: the brain damps a pain signal at the spinal cord. */
+export const Descending: React.FC<ShotProps> = ({ f, cue }) => {
+  const boost = cue("boost");
+  const down = cue("descending");
+  const damp = cue("inhibition");
+  const go = prog(f, down, down + 26);
+  const quiet = prog(f, damp, damp + 16);
+  const gate = 505;
   return (
-    <g transform={`translate(500 420) scale(${zoom * (1 + exit * 1.6)}) translate(${-fx} ${-fy})`} opacity={1 - exit}>
+    <g transform={`translate(500 465) scale(${1.17 + 0.05 * prog(f, 0, 150, (t) => t)}) translate(-500 -420)`}>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <g opacity={1 - 0.75 * focus} stroke={C.cyan}>
+        <g stroke={C.cyan}>
           <path d={BODY_D} fill="#0D2838" fillOpacity=".75" stroke="none" />
-          <path d={OUTLINE_D} strokeWidth="4" strokeOpacity=".55" />
-          {["translate(173 1031) rotate(14.5) scale(.86)", "translate(827 1031) rotate(-14.5) scale(-.86 .86)"].map((t) => (
-            <path key={t} d={HAND_D} transform={t} fill="#0D2838" fillOpacity=".75" strokeWidth="4.6" strokeOpacity=".55" />
-          ))}
-          <ellipse cx="500" cy="235" rx="140" ry="168" fill="#0D2838" fillOpacity=".75" strokeWidth="4" strokeOpacity=".55" />
+          <path d={OUTLINE_D} strokeWidth="4" strokeOpacity=".4" />
+          <ellipse cx="500" cy="235" rx="140" ry="168" fill="#0D2838" fillOpacity=".75" strokeWidth="4" strokeOpacity=".4" />
         </g>
-        <path d={NERVE_D} stroke={C.line} strokeWidth="9" opacity={1 - 0.85 * focus} />
-        <path d={NERVE_D} stroke={C.coral} strokeWidth="9" strokeDasharray={`${travel * TOTAL} ${TOTAL}`} opacity={1 - back} />
-        {/* spinal cord and vertebrae */}
-        <path d="M500 285V745" stroke={cnsColor} strokeWidth={14 + 8 * focus} opacity={0.35 + 0.65 * focus} />
-        {Array.from({ length: 13 }).map((_, i) => (
-          <path key={i} d={`M476 ${425 + i * 25}h48`} stroke={cnsColor} strokeWidth="7" opacity={0.18 + 0.5 * pop(f, cns + i * 1.2)} />
-        ))}
-        <path d={BRAIN_D} fill={cnsColor} fillOpacity={0.12 + 0.3 * Math.max(arrive * (1 - back), focus)} stroke={cnsColor} strokeWidth="6" />
-        <path d={FOLDS} stroke={cnsColor} strokeWidth="5" opacity=".75" />
+        <path d={NERVE_D} stroke={C.line} strokeWidth="8" />
+        <path d="M500 285V745" stroke={C.cyan} strokeWidth="14" opacity=".55" />
+        <path d={BRAIN_D} fill={C.lime} fillOpacity={0.14 + 0.3 * prog(f, boost, boost + 14)} stroke={C.lime} strokeWidth="6" />
+        <path d={FOLDS} stroke={C.lime} strokeWidth="5" opacity=".7" />
+        <path d={`M500 300V${lerp(300, gate, go)}`} stroke={C.lime} strokeWidth="12" opacity={go > 0 ? 1 : 0} />
       </g>
-      {/* arrival rings, then the pulse that marks the central nervous system */}
-      {[brain, brain + 9, cns, cns + 12].map((at, i) => {
-        const t = prog(f, at, at + 26, (x) => 1 - (1 - x) ** 2);
-        return <circle key={i} cx="500" cy={i < 2 ? 205 : 330} r={60 + t * (i < 2 ? 150 : 330)} fill="none" stroke={i < 2 ? C.coral : C.lime} strokeWidth="5" opacity={t > 0 ? 0.85 * (1 - t) : 0} />;
+      {[0, 1, 2].map((i) => {
+        const t = (f / 40 + i / 3) % 1;
+        const [x, y] = pointAt(t * 0.62);
+        return <circle key={i} cx={x} cy={y} r={15 - 8 * quiet} fill={C.coral} opacity={1 - 0.7 * quiet} />;
       })}
-      <ellipse cx="500" cy="430" rx="250" ry={80 + 14 * Math.sin(f / 14)} fill="none" stroke={C.lime} strokeWidth="4" strokeDasharray="3 22" strokeLinecap="round" strokeDashoffset={-f * 2.2} opacity={focus * 0.8} />
-      {[0, 1, 2, 3, 4].map((i) => {
-        const [x, y] = pointAt(travel - i * 0.022);
-        return <circle key={i} cx={x} cy={y} r={15 - i * 2.4} fill={i ? C.coral : C.white} opacity={signal * (1 - i * 0.17)} />;
+      {[0, 1, 2].map((i) => {
+        const t = (f / 22 + i / 3) % 1;
+        return <circle key={i} cx="500" cy={lerp(300, gate, t)} r="10" fill={C.white} opacity={go >= 1 ? 0.9 : 0} />;
       })}
-      <circle cx={head[0]} cy={head[1]} r={26 + 8 * Math.sin(f / 3)} fill={C.coral} opacity={0.35 * signal} />
+      <circle cx="500" cy={gate} r={26 + 30 * quiet + 5 * Math.sin(f / 4)} fill="none" stroke={C.lime} strokeWidth="7" opacity={go >= 1 ? 1 : 0} />
+      <g opacity={go}>
+        <rect x="560" y="470" width="120" height="70" rx="35" fill={C.deep} stroke={C.lime} strokeWidth="4" />
+        <text x="620" y="518" textAnchor="middle" fontFamily="Manrope" fontWeight="800" fontSize="36" fill={C.lime}>5-HT</text>
+      </g>
     </g>
   );
 };

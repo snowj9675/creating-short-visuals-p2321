@@ -6,7 +6,8 @@
     "render": "remotion render src/index.tsx PanadolVideo out/panadol-educational-short.mp4 --codec h264 --log=error",
     "check": "tsc --noEmit",
     "review": "node scripts/review-frames.mjs",
-    "studio": "remotion studio src/index.tsx"
+    "studio": "remotion studio src/index.tsx",
+    "narrate": "node scripts/generate-narration.mjs"
   },
   "dependencies": {
     "@fontsource/anton": "^5.3.1",

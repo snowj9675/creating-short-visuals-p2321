@@ -23,10 +23,32 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Restore spoken sentences
+        uses: actions/cache/restore@v4
+        with:
+          path: .narration-cache
+          key: narration-${{ github.run_id }}
+          restore-keys: narration-
+
+      - name: Generate narration
+        env:
+          ELEVEN_API: ${{ secrets.ELEVEN_API }}
+          ELEVEN_VOICE_ID: ${{ vars.ELEVEN_VOICE_ID }}
+          ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
+        run: node scripts/generate-narration.mjs
+
+      # Saved straight away so a later failure does not pay for the same audio twice.
+      - name: Save spoken sentences
+        if: ${{ !cancelled() && hashFiles('.narration-cache/*.mp3') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: .narration-cache
+          key: narration-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Type-check source
         run: npx tsc --noEmit
@@ -43,4 +65,13 @@ jobs:
           name: panadol-educational-short
           path: out/panadol-educational-short.mp4
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload narration
+        uses: actions/upload-artifact@v4
+        with:
+          name: panadol-narration
+          path: |
+            public/narration
+            src/content/narration.json
           retention-days: 14

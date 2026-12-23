@@ -72,8 +72,8 @@ const Bond: React.FC<{ a: K; b: K; double?: boolean; t: number; color: string }>
 };
 
 export const Molecule: React.FC<ShotProps> = ({ f, cue }) => {
-  const name = cue("paracetamol");
-  const alt = cue("acetaminophen");
+  const name = cue("N-acetyl");
+  const alt = cue("analgesic");
   const drop = prog(f, 0, 22);
   const lit = pop(f, name);
   const sway = Math.sin((f - 20) / 30);

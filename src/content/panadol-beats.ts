@@ -1,126 +1,253 @@
 /**
- * Editorial source of truth for the Panadol short.
+ * Paracetamol high-yield revision short for health professionals.
  *
- * One beat = one spoken sentence = one visual idea.
- * `captions` is the sentence, split by hand into on-screen phrases.
- * `keywords[].on` is the spoken word or phrase that triggers a big on-screen term.
- * The renderer reads this file; change the edit here, not in the components.
+ * One beat = one spoken idea = one visual. Edit the script here.
+ *
+ * In `captions`, write {shown|spoken} when the screen should differ from the
+ * voice, e.g. {4 g|four grams}. Cues (`keywords[].on` and shot cues) always
+ * match the SPOKEN words.
+ *
+ * This file must stay free of imports: the narration script loads it directly.
  */
 export type Keyword = {
-  /** Word or phrase in the sentence that triggers the term. */
   on: string;
   /** Exact display lines. Line breaks are chosen by hand. */
   lines: string[];
-  /** Optional short explanation that appears on a later word. */
   gloss?: { on: string; text: string };
   tone?: "cyan" | "lime" | "coral" | "amber";
 };
 
+export type Section = "RECALL" | "BASICS" | "MECHANISM" | "KINETICS" | "METABOLISM" | "DOSING" | "TOXICITY" | "MANAGEMENT";
+
 export type Beat = {
   id: string;
+  section: Section;
   captions: string[];
-  /** Shortest length of the beat at 30 fps, even if the sentence ends sooner. */
-  minFrames: number;
+  minFrames?: number;
   /** Hold after the last word. */
   tailFrames?: number;
+  /** Overrides the shorter hold used once there is a voice. */
+  narratedTail?: number;
   keywords: Keyword[];
-  /** Note for the editor: what the picture does during this sentence. */
-  visual: string;
 };
+
+export type Token = { show: string; say: string[] };
+
+export const tokens = (caption: string): Token[] =>
+  Array.from(caption.matchAll(/\{([^|}]+)\|([^}]+)\}(\S*)|(\S+)/g)).map((m) =>
+    m[4] ? { show: m[4], say: [m[4]] } : { show: m[1] + m[3], say: `${m[2]}${m[3]}`.split(/\s+/) },
+  );
+
+export const spokenText = (beat: Beat) => beat.captions.flatMap(tokens).flatMap((t) => t.say).join(" ");
 
 export const panadolBeats: Beat[] = [
   {
     id: "hook",
-    captions: ["What happens", "after you take", "Panadol?"],
-    minFrames: 84,
-    keywords: [{ on: "What", lines: ["WHAT HAPPENS", "NEXT?"], tone: "lime" }],
-    visual: "A tablet spins into frame, lands with a ripple, camera pushes in.",
+    section: "RECALL",
+    captions: ["Paracetamol.", "How much do you", "really remember?"],
+    keywords: [{ on: "Paracetamol", lines: ["HIGH-YIELD", "PARACETAMOL"], tone: "lime" }],
   },
   {
-    id: "ingredient",
-    captions: ["Many Panadol products", "contain paracetamol,", "also called acetaminophen."],
-    minFrames: 135,
+    id: "structure",
+    section: "BASICS",
+    captions: ["It is", "{N-acetyl-p-aminophenol|N-acetyl para-aminophenol}:", "analgesic and antipyretic,", "barely anti-inflammatory."],
     keywords: [
-      { on: "paracetamol", lines: ["PARACETAMOL"], gloss: { on: "acetaminophen", text: "also called acetaminophen" }, tone: "cyan" },
+      { on: "N-acetyl", lines: ["APAP"], gloss: { on: "para-aminophenol", text: "N-acetyl-p-aminophenol" }, tone: "cyan" },
+      { on: "analgesic", lines: ["ANALGESIC", "ANTIPYRETIC"], tone: "amber" },
     ],
-    visual: "Same tablet drops away; the paracetamol molecule draws itself bond by bond.",
   },
   {
-    id: "analgesic",
-    captions: ["It is an analgesic,", "which means it helps", "relieve pain."],
+    id: "cox",
+    section: "MECHANISM",
+    captions: ["It blocks {COX|cox} mainly", "where peroxide levels are low:", "brain, not inflamed tissue."],
+    keywords: [{ on: "peroxide", lines: ["PEROXIDE-SENSITIVE"], gloss: { on: "brain", text: "acts at the peroxidase site of COX" }, tone: "cyan" }],
+  },
+  {
+    id: "am404",
+    section: "MECHANISM",
+    captions: ["In the brain,", "{FAAH|F A A H} turns {p-aminophenol|para-aminophenol}", "into {AM404,|A M four oh four,}", "acting on {TRPV1|T R P V one}", "and cannabinoid pathways."],
+    tailFrames: 26,
+    keywords: [{ on: "A M four", lines: ["AM404"], gloss: { on: "T R P V", text: "active metabolite in the CNS" }, tone: "lime" }],
+  },
+  {
+    id: "serotonin",
+    section: "MECHANISM",
+    captions: ["It may also boost", "descending serotonergic", "pain inhibition."],
     minFrames: 105,
-    keywords: [{ on: "analgesic", lines: ["ANALGESIC"], gloss: { on: "relieve pain", text: "helps relieve pain" }, tone: "coral" }],
-    visual: "A jagged pain trace is swept into a calm one on 'relieve'.",
-  },
-  {
-    id: "antipyretic",
-    captions: ["It is also an antipyretic,", "meaning it can help", "reduce fever."],
-    minFrames: 105,
-    keywords: [{ on: "antipyretic", lines: ["ANTIPYRETIC"], gloss: { on: "reduce fever", text: "helps reduce fever" }, tone: "amber" }],
-    visual: "Thermometer column is high on the keyword, then settles on 'reduce'.",
-  },
-  {
-    id: "pain-pathway",
-    captions: ["Pain signals are processed", "through the nervous system,", "including the brain."],
-    minFrames: 120,
-    keywords: [
-      { on: "Pain signals", lines: ["PAIN SIGNALS"], tone: "coral" },
-      { on: "brain", lines: ["BRAIN"], tone: "lime" },
-    ],
-    visual: "Camera tracks one signal from the hand, up the arm and spinal cord, into the brain.",
-  },
-  {
-    id: "central-action",
-    captions: ["Paracetamol acts mainly", "in the central", "nervous system."],
-    minFrames: 105,
-    keywords: [{ on: "central nervous system", lines: ["CENTRAL", "NERVOUS SYSTEM"], tone: "lime" }],
-    visual: "Same shot: pull back, the body fades, brain and spinal cord light up.",
+    tailFrames: 30,
+    keywords: [{ on: "descending", lines: ["DESCENDING 5-HT"], tone: "coral" }],
   },
   {
     id: "fever",
-    captions: ["It can also help bring", "a raised temperature down."],
-    minFrames: 96,
-    keywords: [{ on: "raised temperature", lines: ["TEMPERATURE", "DOWN"], tone: "cyan" }],
-    visual: "A temperature dial counts down and cools from coral to cyan.",
-  },
-  {
-    id: "not-cure",
-    captions: ["But symptom relief", "does not mean", "the underlying cause", "has been treated."],
-    minFrames: 135,
+    section: "MECHANISM",
+    captions: ["Fever falls as", "{PGE2|prostaglandin E two} drops", "in the hypothalamus,", "lowering the set point."],
+    tailFrames: 34,
     keywords: [
-      { on: "symptom relief", lines: ["SYMPTOM RELIEF"], tone: "cyan" },
-      { on: "underlying cause", lines: ["RELIEF ≠ CURE"], tone: "coral" },
+      { on: "prostaglandin", lines: ["LESS PGE2"], tone: "amber" },
+      { on: "set point", lines: ["SET POINT"], tone: "cyan" },
     ],
-    visual: "The calmed symptom layer peels away to show the cause is still there.",
   },
   {
-    id: "duplicate-products",
-    captions: ["Check cold and flu", "medicines too,", "because some contain", "paracetamol as well."],
-    minFrames: 150,
-    tailFrames: 42,
-    keywords: [
-      { on: "cold and flu", lines: ["COLD & FLU", "MEDICINES"], tone: "amber" },
-      { on: "paracetamol", lines: ["CHECK THE", "ACTIVE INGREDIENTS"], tone: "amber" },
-    ],
-    visual: "Three packs slide in; a scan reveals which ones repeat paracetamol.",
-  },
-  {
-    id: "liver-warning",
-    captions: ["Taking too much", "paracetamol can cause", "serious liver damage."],
-    minFrames: 126,
+    id: "kinetics",
+    section: "KINETICS",
+    captions: ["Oral levels peak in", "{30–60 minutes,|thirty to sixty minutes,}", "and the half-life is", "{2–3 hours.|two to three hours.}"],
     tailFrames: 36,
     keywords: [
-      { on: "too much", lines: ["TOO MUCH"], tone: "amber" },
-      { on: "liver damage", lines: ["LIVER DAMAGE"], tone: "coral" },
+      { on: "thirty", lines: ["PEAK 30–60 min"], tone: "cyan" },
+      { on: "half-life", lines: ["HALF-LIFE 2–3 h"], tone: "lime" },
     ],
-    visual: "Level passes the label maximum; a warning pulse crosses the liver.",
   },
   {
-    id: "urgent-help",
-    captions: ["If an overdose is suspected,", "seek urgent medical advice,", "even if you feel well."],
-    minFrames: 180,
-    tailFrames: 66,
-    keywords: [{ on: "overdose", lines: ["SUSPECTED", "OVERDOSE?"], tone: "coral" }],
-    visual: "Calm, locked end frame with one clear action.",
+    id: "conjugation",
+    section: "METABOLISM",
+    captions: ["Most is glucuronidated", "or sulfated,", "then excreted in urine."],
+    keywords: [{ on: "glucuronidated", lines: ["GLUCURONIDE", "+ SULFATE"], tone: "cyan" }],
+  },
+  {
+    id: "oxidation",
+    section: "METABOLISM",
+    captions: ["But {5–10%|five to ten percent} is oxidised,", "mainly by {CYP2E1,|C Y P two E one,}", "into toxic {NAPQI.|nap Q I.}"],
+    tailFrames: 30,
+    keywords: [
+      { on: "C Y P", lines: ["CYP2E1"], tone: "amber" },
+      { on: "nap Q I", lines: ["NAPQI"], gloss: { on: "nap Q I", text: "the hepatotoxic metabolite" }, tone: "coral" },
+    ],
+  },
+  {
+    id: "dose",
+    section: "DOSING",
+    captions: ["Adults: {500 mg to 1 g|five hundred milligrams to one gram}", "every {4–6 hours,|four to six hours,}", "maximum {4 g in 24 hours.|four grams in twenty four hours.}"],
+    tailFrames: 30,
+    keywords: [
+      { on: "five hundred", lines: ["0.5–1 g"], tone: "cyan" },
+      { on: "maximum", lines: ["MAX 4 g / 24 h"], tone: "coral" },
+    ],
+  },
+  {
+    id: "weight",
+    section: "DOSING",
+    captions: ["Under {50 kg,|fifty kilograms,}", "give {15 mg/kg,|fifteen milligrams per kilogram,}", "up to {60 mg/kg a day.|sixty milligrams per kilogram a day.}"],
+    tailFrames: 30,
+    keywords: [{ on: "fifteen", lines: ["15 mg/kg"], gloss: { on: "sixty", text: "max 60 mg/kg per day" }, tone: "lime" }],
+  },
+  {
+    id: "risk",
+    section: "DOSING",
+    captions: ["Consider {3 g|three grams} a day with", "alcohol excess,", "malnutrition, liver disease", "or enzyme inducers."],
+    tailFrames: 28,
+    keywords: [{ on: "three grams", lines: ["REDUCE TO 3 g"], gloss: { on: "alcohol", text: "when hepatotoxicity risk is higher" }, tone: "amber" }],
+  },
+  {
+    id: "combos",
+    section: "DOSING",
+    captions: ["Always count the paracetamol", "in combination products", "before you prescribe."],
+    tailFrames: 30,
+    keywords: [{ on: "combination", lines: ["HIDDEN", "PARACETAMOL"], tone: "amber" }],
+  },
+  {
+    id: "warfarin",
+    section: "DOSING",
+    captions: ["And regular use", "can raise the {INR|I N R}", "in patients on warfarin."],
+    tailFrames: 24,
+    keywords: [{ on: "warfarin", lines: ["WARFARIN: INR"], gloss: { on: "warfarin", text: "monitor with regular dosing" }, tone: "amber" }],
+  },
+  {
+    id: "glutathione",
+    section: "TOXICITY",
+    captions: ["Glutathione normally", "mops up {NAPQI|nap Q I}", "and makes it harmless."],
+    keywords: [{ on: "Glutathione", lines: ["GLUTATHIONE"], tone: "cyan" }],
+  },
+  {
+    id: "overdose",
+    section: "TOXICITY",
+    captions: ["In overdose,", "conjugation saturates,", "glutathione runs out,", "and {NAPQI|nap Q I} binds liver proteins."],
+    tailFrames: 30,
+    keywords: [
+      { on: "saturates", lines: ["SATURATION"], tone: "amber" },
+      { on: "runs out", lines: ["GSH DEPLETED"], tone: "coral" },
+      { on: "binds", lines: ["PROTEIN ADDUCTS"], tone: "coral" },
+    ],
+  },
+  {
+    id: "zone3",
+    section: "TOXICITY",
+    captions: ["Necrosis is centrilobular:", "{zone 3,|zone three,}", "where {CYP2E1|C Y P two E one} is richest."],
+    tailFrames: 28,
+    keywords: [{ on: "zone", lines: ["ZONE 3"], gloss: { on: "where", text: "centrilobular necrosis" }, tone: "coral" }],
+  },
+  {
+    id: "stages",
+    section: "TOXICITY",
+    captions: ["{Day 1:|Day one:}", "often silent, or just nausea.", "{Days 2–3:|Days two to three:}", "right upper quadrant pain,", "rising transaminases.", "{Days 3–4:|Days three to four:}", "peak injury, possible liver failure."],
+    tailFrames: 28,
+    keywords: [
+      { on: "Day one", lines: ["0–24 h"], tone: "cyan" },
+      { on: "Days two", lines: ["24–72 h"], tone: "amber" },
+      { on: "Days three", lines: ["72–96 h"], tone: "coral" },
+    ],
+  },
+  {
+    id: "nomogram",
+    section: "MANAGEMENT",
+    captions: ["After one acute ingestion,", "plot a level taken", "at least {4 hours|four hours} afterwards."],
+    keywords: [{ on: "plot", lines: ["NOMOGRAM"], gloss: { on: "four hours", text: "Rumack–Matthew, from 4 hours" }, tone: "cyan" }],
+  },
+  {
+    id: "lines",
+    section: "MANAGEMENT",
+    captions: ["Treat from {150 mg/L|one hundred and fifty milligrams per litre}", "at {4 hours|four hours} in the {US,|U S,}", "but from {100|one hundred} in the {UK.|U K.}"],
+    tailFrames: 34,
+    keywords: [{ on: "one hundred", lines: ["150 vs 100"], gloss: { on: "U S", text: "mg/L at 4 h: US line vs UK line" }, tone: "amber" }],
+  },
+  {
+    id: "staggered",
+    section: "MANAGEMENT",
+    captions: ["Staggered or uncertain timing?", "The nomogram is invalid.", "{UK|U K} advice: start", "acetylcysteine at once."],
+    tailFrames: 28,
+    keywords: [
+      { on: "Staggered", lines: ["STAGGERED?"], tone: "amber" },
+      { on: "invalid", lines: ["NOMOGRAM", "NOT VALID"], tone: "coral" },
+    ],
+  },
+  {
+    id: "nac",
+    section: "MANAGEMENT",
+    captions: ["Acetylcysteine", "restores glutathione,", "and works best", "within {8 hours.|eight hours.}"],
+    tailFrames: 30,
+    keywords: [
+      { on: "Acetylcysteine", lines: ["ACETYLCYSTEINE"], tone: "lime" },
+      { on: "within", lines: ["WITHIN 8 h"], tone: "lime" },
+    ],
+  },
+  {
+    id: "regimen",
+    section: "MANAGEMENT",
+    captions: ["The classic {IV|I V} course:", "{300 mg/kg|three hundred milligrams per kilogram}", "over {21 hours,|twenty one hours,}", "or {12 hours|twelve hours} with {SNAP.|snap.}"],
+    tailFrames: 34,
+    narratedTail: 30,
+    keywords: [{ on: "three hundred", lines: ["300 mg/kg"], gloss: { on: "snap", text: "SNAP: the UK 12-hour regimen" }, tone: "lime" }],
+  },
+  {
+    id: "kings",
+    section: "MANAGEMENT",
+    captions: [
+      "Transplant referral?",
+      "King's College criteria:",
+      "{pH under 7.3|p H under seven point three} after fluids,",
+      "or all three of:",
+      "{INR over 6.5,|I N R over six point five,}",
+      "{creatinine over 300,|creatinine over three hundred,}",
+      "and grade {3–4|three to four} encephalopathy.",
+    ],
+    tailFrames: 36,
+    keywords: [{ on: "King's", lines: ["KING'S COLLEGE"], gloss: { on: "criteria", text: "poor prognosis: refer for transplant" }, tone: "coral" }],
+  },
+  {
+    id: "recall",
+    section: "RECALL",
+    captions: ["Remember:", "{4 g|four grams} a day,", "first level at {4 hours,|four hours,}", "antidote within {8.|eight.}"],
+    tailFrames: 75,
+    narratedTail: 60,
+    keywords: [{ on: "Remember", lines: ["REMEMBER", "4 · 4 · 8"], tone: "lime" }],
   },
 ];

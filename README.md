@@ -1,28 +1,45 @@
 # Medical short-video pipeline
 
-A silent, vertical Panadol explainer of about 51 seconds, rendered with Remotion. Each sentence of the script has its own animated shot, with keyword pop-ups and word-by-word captions. See `VIDEO_WORKFLOW.md`.
+A narrated, vertical paracetamol revision short for health professionals (about 3 minutes), rendered with Remotion. Each sentence of the script has its own animation, with key terms and word-by-word captions timed to the voice. See `VIDEO_WORKFLOW.md`.
+
+Covers mechanism, kinetics, metabolism, dosing, toxicity and overdose management.
+
+## Get the video
+
+Pushing to `main` runs `.github/workflows/render-video.yml`, which speaks the script with ElevenLabs, renders the video and uploads two artifacts:
+
+- `panadol-educational-short`: the MP4
+- `panadol-narration`: the audio per sentence and its word timings
+
+### Settings (Settings > Secrets and variables > Actions)
+
+| Name | Type | Needed | Purpose |
+| --- | --- | --- | --- |
+| `ELEVEN_API` | secret | yes | ElevenLabs API key |
+| `ELEVEN_VOICE_ID` | variable | no | Choose the voice |
+| `ELEVEN_MODEL` | variable | no | Default `eleven_multilingual_v2` |
+
+Spoken sentences are cached, so a new run only uses characters for sentences that changed. A full script is about 2,300 characters.
 
 ## Render locally
 
 ```bash
 npm install
 npx remotion browser ensure
+ELEVEN_API=... npm run narrate   # optional; needs Node 22.18+
 npm run render
 ```
 
-The MP4 is written to `out/panadol-educational-short.mp4`.
-
-## Automated rendering
-
-Pushing to `main` triggers `.github/workflows/render-video.yml`. The workflow installs dependencies, type-checks the project, prepares the headless browser, renders the composition, and uploads the MP4 as a downloadable Actions artifact.
+Without narration the render is silent, with an estimated speaking pace.
 
 ## Video details
 
-- 1080 × 1920 (9:16), 30 frames per second
-- 11 sentence beats; length follows the sentences (currently 1,521 frames)
-- Silent; word timing is a placeholder until narration is added
+- 1080 x 1920 (9:16), 30 frames per second
+- 25 sentence beats; length follows the voice, kept under 3 minutes
 - Illustrations are SVG/React components; fonts are bundled from npm
 
 ## Medical note
 
-This is general educational content, not personal medical advice. Panadol is a brand of paracetamol (acetaminophen) in many markets; formulations can vary. Always follow the specific product label and local professional advice. Taking too much paracetamol can cause serious liver damage. If an overdose is suspected, seek urgent medical advice even if the person feels well.
+A revision aid for health professionals, not a prescribing or treatment protocol. Thresholds, nomogram lines and acetylcysteine regimens differ between countries and change over time: check current local guidance, and have the script reviewed before publishing.
+
+Note that the free ElevenLabs plan does not include a commercial licence.
