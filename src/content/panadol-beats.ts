@@ -15,7 +15,7 @@ export type VisualBeat = {
     concept: string;
     action: string;
     composition: "hero" | "macro" | "diagram" | "split" | "warning";
-    camera: "push-in" | "pull-out" | "pan" | "orbit" | "locked";
+    camera: "push-in" | "pull-out" | "pan" | "orbit" | "tracking" | "locked";
   };
   onScreenText?: {
     exactText: string;
@@ -87,7 +87,7 @@ export const panadolBeats: VisualBeat[] = [
     durationFrames: 105,
     visual: {
       concept: "A temperature column rises, then settles toward a comfortable range.",
-      action: "Thermometer fills in one continuous motion; the word ANT​​IPYRETIC appears precisely on its spoken keyword, then the temperature animation eases down.",
+      action: "Thermometer fills in one continuous motion; the word ANTIPYRETIC appears precisely on its spoken keyword, then the temperature animation eases down.",
       composition: "macro",
       camera: "push-in",
     },
