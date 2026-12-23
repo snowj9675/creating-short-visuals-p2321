@@ -3,17 +3,25 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "render": "remotion render src/index.tsx PanadolVideo out/panadol-educational-short.mp4 --codec h264 --log=error"
+    "render": "remotion render src/index.tsx PanadolVideo out/panadol-educational-short.mp4 --codec h264 --log=error",
+    "check": "tsc --noEmit",
+    "review": "node scripts/review-frames.mjs",
+    "studio": "remotion studio src/index.tsx"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.0",
-    "remotion": "^4.0.0",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "@remotion/cli": "4.0.551",
+    "@remotion/layout-utils": "4.0.551",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.551"
   },
   "devDependencies": {
-    "@types/react": "^19.0.0",
+    "@remotion/bundler": "4.0.551",
+    "@remotion/renderer": "4.0.551",
     "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
     "typescript": "^5.7.0"
   }
 }

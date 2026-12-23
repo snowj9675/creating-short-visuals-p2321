@@ -1,6 +1,6 @@
 # Medical short-video pipeline
 
-A 42-second, silent, vertical Panadol explainer rendered with Remotion. The current visual direction is a premium medical-editorial style: dark cinematic backgrounds, restrained accent colors, detailed SVG diagrams, animated scientific callouts, and concise educational information.
+A silent, vertical Panadol explainer of about 51 seconds, rendered with Remotion. Each sentence of the script has its own animated shot, with keyword pop-ups and word-by-word captions. See `VIDEO_WORKFLOW.md`.
 
 ## Render locally
 
@@ -18,12 +18,10 @@ Pushing to `main` triggers `.github/workflows/render-video.yml`. The workflow in
 
 ## Video details
 
-- 1080 × 1920 (9:16)
-- 30 frames per second
-- 1,260 frames / 42 seconds
-- Six scenes: active ingredient, pain signalling, fever, symptom relief versus cure, and safe use
-- Silent; audio and narration can be added in a later production pass
-- All current diagrams and illustrations are authored as SVG/React components; no external image API is required
+- 1080 × 1920 (9:16), 30 frames per second
+- 11 sentence beats; length follows the sentences (currently 1,521 frames)
+- Silent; word timing is a placeholder until narration is added
+- Illustrations are SVG/React components; fonts are bundled from npm
 
 ## Medical note
 
