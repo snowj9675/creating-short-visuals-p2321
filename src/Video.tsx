@@ -90,7 +90,7 @@ const IngredientArt: React.FC<{ frame: number }> = ({ frame }) => {
       <circle cx="450" cy="300" r="210" fill={T.cyan} opacity=".06" filter="url(#soft)"/>
       {nodes.slice(1).map((n,i)=><g key={i}>
         <path d={`M450 300L${n.x} ${n.y}`} stroke={n.c} strokeOpacity=".7" strokeWidth="3" strokeDasharray="8 12"/>
-        <circle r="7" fill={n.c}><animate attributeName="opacity" values=".2;1;.2" dur="2.4s" repeatCount="indefinite"/></circle>
+        <circle cx={450 + (n.x - 450) * ((frame / 54 + i / 3) % 1)} cy={300 + (n.y - 300) * ((frame / 54 + i / 3) % 1)} r="8" fill={n.c}/>
       </g>)}
       <circle cx="450" cy="300" r="125" fill="#17394A" stroke={T.lime} strokeWidth="3"/>
       <circle cx="450" cy="300" r="105" fill="none" stroke={T.lime} strokeOpacity=".3" strokeDasharray="4 12" transform={`rotate(${frame*.35} 450 300)`}/>
