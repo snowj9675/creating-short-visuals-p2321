@@ -26,3 +26,5 @@ Pushing to `main` triggers `.github/workflows/render-video.yml`. The workflow in
 ## Medical note
 
 This is general educational content, not personal medical advice. Panadol is a brand of paracetamol (acetaminophen) in many markets; formulations can vary. Always follow the product label and local professional advice. Taking too much paracetamol can cause serious liver damage.
+
+This commit also serves as the initial pipeline trigger test.
