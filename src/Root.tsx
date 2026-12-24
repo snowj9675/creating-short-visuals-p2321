@@ -1,12 +1,12 @@
 import React from "react";
 import { Composition } from "remotion";
-import { PanadolVideo } from "./Video";
+import { AmiodaroneVideo } from "./Video";
 import { FPS, totalFrames } from "./timeline";
 
 export const RemotionRoot: React.FC = () => (
   <Composition
-    id="PanadolVideo"
-    component={PanadolVideo}
+    id="AmiodaroneVideo"
+    component={AmiodaroneVideo}
     durationInFrames={totalFrames}
     fps={FPS}
     width={1080}
