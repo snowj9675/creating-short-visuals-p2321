@@ -113,7 +113,7 @@ export const CellInjury: React.FC<ShotProps> = ({f,cue}) => {
 };
 
 export const FibroticCascade: React.FC<ShotProps> = ({f,cue}) => {
-  const infl=cue("inflammation"), tgf=cue("T G F beta","tgf"), fibro=cue("fibroblasts","tgf"), col=cue("collagen");
+  const infl=cue("inflammation"), tgf=cue("T G F beta","tgf"), fibro=cue("fibroblasts","tgf"), col=cue("collagen","collagen");
   return <>
     <circle cx="180" cy="300" r="85" fill={C.surface} stroke={C.cyan} strokeWidth="7"/>
     <T x={180} y={313} size={28}>INJURY</T>
