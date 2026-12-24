@@ -42,7 +42,7 @@ export const DrugRisk: React.FC<ShotProps> = ({f,cue}) => {
 };
 
 export const FibrosisBasics: React.FC<ShotProps> = ({f,cue}) => {
-  const col=cue("collagen");
+  const col=cue("collagen","collagen");
   return <>
     <circle cx="500" cy="370" r="245" fill={C.surface} stroke={C.cyan} strokeWidth="7"/>
     {Array.from({length:7}).map((_,i)=><path key={i} d={`M${280+i*70} 170 Q${350+i*28} 370 ${280+i*70} 570`} fill="none" stroke={C.coral} strokeWidth="7" opacity={prog(f,col-10+i*2,col+18+i*2)}/>)}
@@ -68,7 +68,7 @@ export const Compliance: React.FC<ShotProps> = ({f,cue}) => {
 };
 
 export const CellAccumulation: React.FC<ShotProps> = ({f,cue}) => {
-  const lipid=cue("lipid-soluble"), mac=cue("macrophages"), pneu=cue("pneumocytes");
+  const lipid=cue("lipid-soluble"), mac=cue("macrophages","cells"), pneu=cue("pneumocytes","cells");
   return <>
     <circle cx="500" cy="385" r="245" fill="#123546" stroke={C.cyan} strokeWidth="8"/>
     <circle cx="500" cy="385" r="115" fill="#1C4D5B" stroke={C.lime} strokeWidth="7"/>
@@ -113,7 +113,7 @@ export const CellInjury: React.FC<ShotProps> = ({f,cue}) => {
 };
 
 export const FibroticCascade: React.FC<ShotProps> = ({f,cue}) => {
-  const infl=cue("inflammation"), tgf=cue("T G F beta"), fibro=cue("fibroblasts"), col=cue("collagen");
+  const infl=cue("inflammation"), tgf=cue("T G F beta","tgf"), fibro=cue("fibroblasts","tgf"), col=cue("collagen");
   return <>
     <circle cx="180" cy="300" r="85" fill={C.surface} stroke={C.cyan} strokeWidth="7"/>
     <T x={180} y={313} size={28}>INJURY</T>
@@ -128,7 +128,7 @@ export const FibroticCascade: React.FC<ShotProps> = ({f,cue}) => {
 };
 
 export const GasBarrier: React.FC<ShotProps> = ({f,cue}) => {
-  const thick=cue("thicken"), oxygen=cue("oxygen diffusion");
+  const thick=cue("thicken","barrier"), oxygen=cue("oxygen diffusion","exchange");
   return <>
     <path d="M80 160Q300 80 480 160T920 160V590Q700 670 520 590T80 590Z" fill="#123546" stroke={C.cyan} strokeWidth="8"/>
     <path d={`M80 360Q300 ${300+prog(f,thick,thick+24)*65} 480 360T920 360`} fill="none" stroke={C.coral} strokeWidth={10+prog(f,thick,thick+24)*48} strokeLinecap="round"/>
