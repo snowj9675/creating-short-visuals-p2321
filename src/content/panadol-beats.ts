@@ -13,7 +13,7 @@ export const tokens = (caption: string): Token[] =>
 export const spokenText = (beat: Beat) => beat.captions.flatMap(tokens).flatMap((t) => t.say).join(" ");
 
 export const panadolBeats: Beat[] = [
-  { id: "hook", section: "INTRO", captions: ["Why can", "{amiodarone|am-ee-oh-da-rone}", "scar the lungs?"], keywords: [{ on: "amiodarone", lines: ["AMIODARONE", "PULMONARY TOXICITY"], tone: "lime" }] },
+  { id: "hook", section: "INTRO", captions: ["Why can", "amiodarone", "scar the lungs?"], keywords: [{ on: "amiodarone", lines: ["AMIODARONE", "PULMONARY TOXICITY"], tone: "lime" }] },
   { id: "drug", section: "INTRO", captions: ["It is a widely used", "antiarrhythmic,", "but pulmonary toxicity is", "one of its serious risks."], keywords: [{ on: "antiarrhythmic", lines: ["CLASS III", "ANTIARRHYTHMIC"], tone: "cyan" }, { on: "pulmonary toxicity", lines: ["LUNG INJURY"], tone: "coral" }] },
   { id: "fibrosis", section: "LUNG", captions: ["Fibrosis means excess", "connective tissue,", "especially collagen,", "building up inside an organ."], keywords: [{ on: "collagen", lines: ["COLLAGEN", "DEPOSITION"], tone: "amber" }] },
   { id: "stiff", section: "LUNG", captions: ["In the lungs, that scarring", "makes the tissue stiffer", "and less able to expand", "as you breathe in."], keywords: [{ on: "stiffer", lines: ["↓ COMPLIANCE"], tone: "coral" }, { on: "expand", lines: ["RESTRICTIVE"], tone: "cyan" }] },
