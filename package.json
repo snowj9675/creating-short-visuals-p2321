@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "render": "remotion render src/index.tsx PanadolVideo out/panadol-educational-short.mp4 --codec h264 --log=error",
+    "render": "remotion render src/index.tsx AmiodaroneVideo out/amiodarone-pulmonary-fibrosis.mp4 --codec h264 --log=error",
     "check": "tsc --noEmit",
     "review": "node scripts/review-frames.mjs",
     "studio": "remotion studio src/index.tsx",
