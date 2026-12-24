@@ -42,7 +42,6 @@ jobs:
           ELEVEN_MODEL: ${{ vars.ELEVEN_MODEL }}
         run: node scripts/generate-narration.mjs
 
-      # Saved straight away so a later failure does not pay for the same audio twice.
       - name: Save spoken sentences
         if: ${{ !cancelled() && hashFiles('.narration-cache/*.mp3') != '' }}
         uses: actions/cache/save@v4
@@ -56,21 +55,21 @@ jobs:
       - name: Prepare Remotion browser
         run: npx remotion browser ensure
 
-      - name: Render Panadol video
+      - name: Render amiodarone video
         run: npm run render
 
       - name: Upload MP4
         uses: actions/upload-artifact@v4
         with:
-          name: panadol-educational-short
-          path: out/panadol-educational-short.mp4
+          name: amiodarone-pulmonary-fibrosis
+          path: out/amiodarone-pulmonary-fibrosis.mp4
           if-no-files-found: error
           retention-days: 14
 
       - name: Upload narration
         uses: actions/upload-artifact@v4
         with:
-          name: panadol-narration
+          name: amiodarone-narration
           path: |
             public/narration
             src/content/narration.json
