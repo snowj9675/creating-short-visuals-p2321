@@ -1,45 +1,42 @@
 # Medical short-video pipeline
 
-A narrated, vertical paracetamol revision short for health professionals (about 3 minutes), rendered with Remotion. Each sentence of the script has its own animation, with key terms and word-by-word captions timed to the voice. See `VIDEO_WORKFLOW.md`.
+A narrated, vertical medical explainer built with Remotion. The current short explains the proposed mechanisms behind amiodarone-associated pulmonary toxicity and fibrosis.
 
-Covers mechanism, kinetics, metabolism, dosing, toxicity and overdose management.
+Each spoken beat has its own visual sequence, animated key terms and word-synchronised captions. The visual style uses a dark cinematic palette, custom SVG/React medical illustrations, and separate title, artwork and caption lanes.
 
-## Get the video
+## Render
 
-Pushing to `main` runs `.github/workflows/render-video.yml`, which speaks the script with ElevenLabs, renders the video and uploads two artifacts:
-
-- `panadol-educational-short`: the MP4
-- `panadol-narration`: the audio per sentence and its word timings
+Pushing to `main` or opening a pull request targeting `main` runs `.github/workflows/render-video.yml`. The workflow generates sentence-level narration with ElevenLabs, renders the MP4, and uploads the video and narration/timing artifacts.
 
 ### Settings (Settings > Secrets and variables > Actions)
 
 | Name | Type | Needed | Purpose |
 | --- | --- | --- | --- |
 | `ELEVEN_API` | secret | yes | ElevenLabs API key |
-| `ELEVEN_VOICE_ID` | variable | no | Choose the voice |
+| `ELEVEN_VOICE_ID` | variable | no | Choose a voice |
 | `ELEVEN_MODEL` | variable | no | Default `eleven_multilingual_v2` |
 
-Spoken sentences are cached, so a new run only uses characters for sentences that changed. A full script is about 2,300 characters.
+Spoken sentences are cached, so unchanged lines are not generated again.
 
 ## Render locally
 
 ```bash
 npm install
 npx remotion browser ensure
-ELEVEN_API=... npm run narrate   # optional; needs Node 22.18+
+ELEVEN_API=... npm run narrate
 npm run render
 ```
 
-Without narration the render is silent, with an estimated speaking pace.
+Without narration, the timeline uses an estimated speaking pace.
 
 ## Video details
 
 - 1080 x 1920 (9:16), 30 frames per second
-- 25 sentence beats; length follows the voice, kept under 3 minutes
-- Illustrations are SVG/React components; fonts are bundled from npm
+- Sentence-level beats, with word-level caption and keyword timing
+- Custom SVG/React illustrations; Anton and Manrope fonts bundled from npm
 
 ## Medical note
 
-A revision aid for health professionals, not a prescribing or treatment protocol. Thresholds, nomogram lines and acetylcysteine regimens differ between countries and change over time: check current local guidance, and have the script reviewed before publishing.
+This is an educational overview, not a diagnostic or treatment protocol. Amiodarone-associated pulmonary injury can take several forms; fibrosis is one possible outcome, not an inevitable effect. The pathogenesis is multifactorial and not completely understood. Have the scientific content reviewed against current references before publication.
 
-Note that the free ElevenLabs plan does not include a commercial licence.
+The video should not imply that phospholipidosis, oxidative stress, mitochondrial dysfunction or TGF-β signalling alone fully explains every case.
